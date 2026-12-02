@@ -105,12 +105,13 @@ def build(path: Path) -> Path:
         for item in items:
             doc.add_paragraph(str(item), style="List Bullet")
 
-    def steps(items):
-        for number, item in enumerate(items, start=1):
+    def steps(items, start=1):
+        for number, item in enumerate(items, start=start):
             paragraph = doc.add_paragraph()
             paragraph.paragraph_format.left_indent = Inches(0.30)
             paragraph.paragraph_format.first_line_indent = Inches(-0.24)
             paragraph.paragraph_format.space_after = Pt(4)
+            paragraph.paragraph_format.keep_with_next = True
             paragraph.add_run(f"{number}.  ")
             paragraph.add_run(str(item))
 
@@ -280,36 +281,44 @@ def build(path: Path) -> Path:
     steps([
         "In the Google Cloud console, open Cloud Workstations (search for Workstations "
         "in the top search bar). Under My workstations, find your Python workstation, "
-        "click Start if it is stopped, then click Launch (Figure 1).",
-        "A new browser tab opens with a code editor. Wait a few minutes for it to load.",
-        "Right-click the empty space in the top bar, to the right of the Welcome tab, "
-        "and choose New Terminal (Figure 2).",
-        "First time only: download the app with the first command below. Keep "
-        "--recursive; it also downloads the deepcnq folder the app trains with.",
-        "Start CNQ with the second command below. The first run takes a few minutes.",
-        "Ctrl+click the https://8000-...cloudworkstations.dev/ link that CNQ prints "
-        "(Cmd+click on a Mac) to open the app (Figure 3). Every workstation has its own "
-        "address, so CNQ prints yours. The http://127.0.0.1:8000/ address does not "
-        "open from your browser on a workstation.",
+        "click Start if it is stopped, then click Launch.",
     ])
-    code("git clone --recursive https://github.com/IsaacPan1/Deepcnq_app")
-    code("cd ~/Deepcnq_app/cnq_app\n"
-         "python run.py 8000")
     figure(WS_LAUNCH,
            "Cloud Workstations console with the Launch button highlighted.",
            "Figure 1. Click Launch on your workstation.", 5.2)
+    steps([
+        "A new browser tab opens with a code editor. Wait a few minutes for it to load.",
+        "Right-click the empty space in the top bar, to the right of the Welcome tab, "
+        "and choose New Terminal.",
+    ], start=2)
     figure(WS_TERMINAL_MENU,
            "Editor top bar right-click menu with New Terminal highlighted.",
            "Figure 2. Right-click next to the Welcome tab and choose New Terminal.", 5.6)
-    figure(WS_TERMINAL_LINK,
-           "Terminal output with the workstation link highlighted.",
-           "Figure 3. Ctrl+click the link CNQ prints.", 6.2)
+    steps([
+        "First time only: download the app. Keep --recursive; it also downloads the "
+        "deepcnq folder the app trains with.",
+    ], start=4)
+    code("git clone --recursive https://github.com/IsaacPan1/Deepcnq_app")
     labeled_para("Empty deepcnq folder. ",
                  "If the app was cloned without --recursive, CNQ warns that the deepcnq "
                  "repository was not found. Run the command below once, then start CNQ "
                  "again.")
     code("cd ~/Deepcnq_app\n"
          "git submodule update --init --recursive")
+    steps([
+        "Start CNQ. The first run takes a few minutes.",
+    ], start=5)
+    code("cd ~/Deepcnq_app/cnq_app\n"
+         "python run.py 8000")
+    steps([
+        "Ctrl+click the https://8000-...cloudworkstations.dev/ link that CNQ prints "
+        "(Cmd+click on a Mac) to open the app. Every workstation has its own address, "
+        "so CNQ prints yours. The http://127.0.0.1:8000/ address does not open from "
+        "your browser on a workstation.",
+    ], start=6)
+    figure(WS_TERMINAL_LINK,
+           "Terminal output with the workstation link highlighted.",
+           "Figure 3. Ctrl+click the link CNQ prints.", 6.2)
     labeled_para("Any port number works. ",
                  "If 8000 is in use, CNQ prints a one-line message. Start it on another "
                  "number, for example python run.py 8001; the link CNQ prints uses the "
@@ -327,7 +336,7 @@ def build(path: Path) -> Path:
                  "your data.")
     labeled_para("To stop CNQ. ", "Return to the terminal and press Ctrl+C.")
     labeled_para("To open it again later. ",
-                 "Launch the workstation, open a terminal, run the second command again, "
+                 "Launch the workstation, open a terminal, run the start command from step 5, "
                  "and Ctrl+click the link. To update first, stop CNQ, run cd ~/Deepcnq_app, "
                  "then git pull --recurse-submodules, and start CNQ again.")
     labeled_para("Vertex AI Workbench. ",
