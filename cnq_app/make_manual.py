@@ -17,6 +17,9 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "MANUAL.docx"
 STARTUP_INFOGRAPHIC = HERE / "docs" / "images" / "cnq-start-three-steps.png"
 WORKFLOW_INFOGRAPHIC = HERE / "docs" / "images" / "cnq-interface-workflow.png"
+WS_LAUNCH = HERE / "docs" / "images" / "ws-launch.png"
+WS_TERMINAL_MENU = HERE / "docs" / "images" / "ws-terminal-menu.png"
+WS_TERMINAL_LINK = HERE / "docs" / "images" / "ws-terminal-link.png"
 
 
 def build(path: Path) -> Path:
@@ -258,7 +261,7 @@ def build(path: Path) -> Path:
     subtitle.runs[0].font.size = Pt(15)
     subtitle.runs[0].font.bold = True
     para("Start the app, train and save a model, then predict new subjects or project "
-         "population trends. CNQ runs on your Google Cloud virtual machine or your own "
+         "population trends. CNQ runs on your Google Cloud workstation or your own "
          "computer and uses a browser as its interface.",
          align=WD_ALIGN_PARAGRAPH.CENTER)
     para("After CNQ starts, routine use does not require Python programming.",
@@ -270,70 +273,93 @@ def build(path: Path) -> Path:
 
     # 1 Start CNQ
     h1("1 Start CNQ")
-    para("CNQ runs on a Google Cloud Vertex AI Workbench virtual machine (recommended) "
-         "or on your own computer. The first run installs the required packages and can "
-         "take several minutes.")
+    para("CNQ runs on a Google Cloud workstation (recommended) or on your own computer. "
+         "The first run installs the required packages and can take several minutes.")
 
-    h2("1 1 Google Cloud (Vertex AI Workbench)")
+    h2("1 1 Google Cloud (Cloud Workstations)")
     steps([
-        "In the Google Cloud console, click Agent Platform in the left sidebar, then "
-        "Notebooks, then Workbench. Select your instance, start it if it is stopped, "
-        "and click Open JupyterLab.",
-        "First time only: open a terminal in JupyterLab (File, New, Terminal) and "
-        "download the app with the first command below.",
-        "Start CNQ with the second command below. The first run takes a few minutes; "
-        "wait for the terminal to print Serving CNQ app on 127.0.0.1 port 8000.",
-        "Open the app at your JupyterLab address with /lab replaced by /proxy/8000/, "
-        "keeping the trailing slash. For example: "
-        "https://abc123-dot-us-central1.notebooks.googleusercontent.com/proxy/8000/",
+        "In the Google Cloud console, open Cloud Workstations (search for Workstations "
+        "in the top search bar). Under My workstations, find your Python workstation, "
+        "click Start if it is stopped, then click Launch (Figure 1).",
+        "A new browser tab opens with a code editor. Wait a few minutes for it to load.",
+        "Right-click the empty space in the top bar, to the right of the Welcome tab, "
+        "and choose New Terminal (Figure 2).",
+        "First time only: download the app with the first command below. Keep "
+        "--recursive; it also downloads the deepcnq folder the app trains with.",
+        "Start CNQ with the second command below. The first run takes a few minutes.",
+        "Ctrl+click the https://8000-...cloudworkstations.dev/ link that CNQ prints "
+        "(Cmd+click on a Mac) to open the app (Figure 3). Every workstation has its own "
+        "address, so CNQ prints yours. The http://127.0.0.1:8000/ address does not "
+        "open from your browser on a workstation.",
     ])
     code("git clone --recursive https://github.com/IsaacPan1/Deepcnq_app")
     code("cd ~/Deepcnq_app/cnq_app\n"
          "python run.py 8000")
+    figure(WS_LAUNCH,
+           "Cloud Workstations console with the Launch button highlighted.",
+           "Figure 1. Click Launch on your workstation.", 5.2)
+    figure(WS_TERMINAL_MENU,
+           "Editor top bar right-click menu with New Terminal highlighted.",
+           "Figure 2. Right-click next to the Welcome tab and choose New Terminal.", 5.6)
+    figure(WS_TERMINAL_LINK,
+           "Terminal output with the workstation link highlighted.",
+           "Figure 3. Ctrl+click the link CNQ prints.", 6.2)
+    labeled_para("Empty deepcnq folder. ",
+                 "If the app was cloned without --recursive, CNQ warns that the deepcnq "
+                 "repository was not found. Run the command below once, then start CNQ "
+                 "again.")
+    code("cd ~/Deepcnq_app\n"
+         "git submodule update --init --recursive")
     labeled_para("Any port number works. ",
                  "If 8000 is in use, CNQ prints a one-line message. Start it on another "
-                 "number, for example python run.py 8001, and use that same number in the "
-                 "link (/proxy/8001/).")
+                 "number, for example python run.py 8001; the link CNQ prints uses the "
+                 "new number.")
     labeled_para("Loading your data. ",
                  "There are two ways, both on the Train and Predict tabs. Upload from your "
                  "own computer by dragging a file onto the upload box or clicking it; this "
                  "goes through the browser and is capped at 64 MB. Or use a file already on "
-                 "the VM, which suits real or large data: upload the CSV into JupyterLab's "
-                 "file browser (the upload icon, or drag it in), right-click the file, choose "
-                 "Copy Path, and paste that path into the \"or paste a file path\" field next "
-                 "to CNQ's upload box. CNQ reads it straight from the VM's disk, so there is "
-                 "no 64 MB limit, and data already on the VM never needs downloading to your "
-                 "computer. See 2 1 Loading your data.")
+                 "the workstation, which suits real or large data: drag the CSV into the "
+                 "editor's Explorer panel on the left, right-click the file, choose Copy "
+                 "Path (not Copy Relative Path), and paste it into the \"or paste a file "
+                 "path\" field next to CNQ's upload box. CNQ reads it straight from the "
+                 "workstation's disk, so there is no 64 MB limit, and data already on the "
+                 "workstation never needs downloading to your computer. See 2 1 Loading "
+                 "your data.")
     labeled_para("To stop CNQ. ", "Return to the terminal and press Ctrl+C.")
     labeled_para("To open it again later. ",
-                 "Start the instance if it was stopped, open JupyterLab, and run the "
-                 "second command again. To update first, stop CNQ, run cd ~/Deepcnq_app, "
+                 "Launch the workstation, open a terminal, run the second command again, "
+                 "and Ctrl+click the link. To update first, stop CNQ, run cd ~/Deepcnq_app, "
                  "then git pull --recurse-submodules, and start CNQ again.")
+    labeled_para("Vertex AI Workbench. ",
+                 "CNQ also runs on a Vertex AI Workbench instance: open JupyterLab, open a "
+                 "terminal (File, New, Terminal), run the same commands, and open your "
+                 "JupyterLab address with /lab replaced by /proxy/8000/, keeping the "
+                 "trailing slash.")
 
-    h2("1 2 Privacy on Workbench")
+    h2("1 2 Privacy on Google Cloud")
     bullets([
-        "The app runs only on your own virtual machine, and only while it is started. "
-        "The link does not work on any other machine, and it stops working when you "
-        "stop the server or the instance.",
+        "The app runs only on your own workstation, and only while it is started. The "
+        "link stops working when you stop the server or the workstation.",
         "The link is not public. Opening it requires signing in to Google with an "
-        "account that has access to your instance, which by default is only you. If "
-        "you give colleagues access to the instance they can open it too and would "
-        "share the same files, so give each person their own instance.",
-        "Your data stays on the VM. Uploaded files are read from the VM's disk and "
-        "copied to cnq_app/jobs/uploads on that VM. Nothing is sent anywhere else.",
-        "Other people can use port 8000 at the same time on their own VMs. There is "
-        "no clash and nothing is shared with you.",
+        "account that has access to your workstation, which by default is only you.",
+        "Your data stays on the workstation. Loaded files are read from its disk and "
+        "copied to cnq_app/jobs/uploads on that workstation. Nothing is sent anywhere "
+        "else.",
+        "Other people can use port 8000 at the same time on their own workstations. "
+        "There is no clash and nothing is shared with you.",
     ])
 
     h2("1 3 What is saved")
     bullets([
         "Saved models (cnq_app/models) are still listed on the Predict tab whenever you "
-        "reopen the app. They survive stopping the server, restarting the instance, and "
-        "git pull. They are removed only if you delete them in the app or delete the "
-        "Deepcnq_app folder or the instance.",
+        "reopen the app. They survive stopping the server, stopping the workstation, and "
+        "git pull, as long as your home folder is kept (the usual setup). They are "
+        "removed only if you delete them in the app or delete the Deepcnq_app folder.",
         "Reports, plots, and predictions from your 20 most recent runs stay on disk in "
         "cnq_app/jobs, but the app does not list past runs after a restart. Download the "
         "predictions CSV, report, or zip when a run finishes.",
+        "A standard workstation has no GPU, so CNQ trains on the CPU (the startup log "
+        "shows cuda False). Everything works, but large data takes longer.",
     ])
 
     h2("1 4 Your own computer: obtain the app")
@@ -342,7 +368,7 @@ def build(path: Path) -> Path:
     figure(
         STARTUP_INFOGRAPHIC,
         "Three step CNQ startup process: obtain CNQ, run python run.py, and open the local browser address.",
-        "Figure 1. Start CNQ on your own computer in three steps.",
+        "Figure 4. Start CNQ on your own computer in three steps.",
         6.00,
     )
     bullets([
@@ -392,8 +418,8 @@ def build(path: Path) -> Path:
         "machine it is running on.",
     ])
     para("The path field is an alternative to uploading from your computer. It is "
-         "preferred on Google Cloud Workbench for large files or for data that already "
-         "lives on the VM (see 1 1), since CNQ reads the file directly from disk and the "
+         "preferred on a Google Cloud workstation for large files or for data that "
+         "already lives there (see 1 1), since CNQ reads the file directly from disk and the "
          "64 MB browser-upload limit does not apply.")
 
     h2("2 2 Local storage and privacy")
@@ -412,7 +438,7 @@ def build(path: Path) -> Path:
     figure(
         WORKFLOW_INFOGRAPHIC,
         "CNQ workflow: import data, select covariates, Auto tune, save the model, then predict new subjects or project population trends.",
-        "Figure 2. The standard CNQ workflow.",
+        "Figure 5. The standard CNQ workflow.",
         6.20,
     )
     steps([
@@ -503,10 +529,12 @@ def build(path: Path) -> Path:
         ["Port 8000 is in use", "Run python run.py 8001 and open http://127.0.0.1:8001/."],
         ["Page is unformatted", "Use the exact local address and hard refresh with Ctrl+Shift+R or Cmd+Shift+R."],
         ["Projection is unavailable", "Save or rebuild the model with the current CNQ version so it includes the training curve."],
-        ["Workbench: blank page or 404/Init failed error", "Use the address ending in /proxy/8000/ (or your port number) with the trailing slash, not /lab, then hard refresh with Ctrl+Shift+R."],
-        ["Workbench: port already in use", "Start CNQ on another number, for example python run.py 8001, and use that same number in the link (/proxy/8001/)."],
-        ["Workbench: Could not load that path", "The path must point to a file already uploaded into JupyterLab on the Workbench instance, not a path on your laptop. See 1 1."],
-        ["Workbench: the link stopped working", "The server is not running because the terminal was closed or the instance was stopped. Start the instance if needed and run python run.py 8000 again."],
+        ["Workstation: deepcnq repository not found", "The app was cloned without --recursive. Run cd ~/Deepcnq_app, then git submodule update --init --recursive, and start CNQ again."],
+        ["Workstation: 127.0.0.1 link does not open", "Ctrl+click the https://8000-...cloudworkstations.dev/ link CNQ prints instead. See 1 1."],
+        ["Workstation: port already in use", "Start CNQ on another number, for example python run.py 8001, and Ctrl+click the new link it prints."],
+        ["Workstation: Could not load that path", "The file must be on the workstation (dragged into the editor's Explorer). Use Copy Path, not Copy Relative Path. See 1 1."],
+        ["Workstation: the link stopped working", "The server is not running because the terminal was closed or the workstation was stopped. Launch the workstation and run python run.py 8000 again."],
+        ["Vertex AI Workbench: blank page or 404", "Use the address ending in /proxy/8000/ with the trailing slash, not /lab, then hard refresh with Ctrl+Shift+R."],
     ], widths=[2.15, 4.25])
 
     # 9 Update

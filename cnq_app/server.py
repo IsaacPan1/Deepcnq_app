@@ -960,6 +960,26 @@ def _json_default(obj):
     return str(obj)
 
 
+def workstation_url(port: int, env=None) -> str | None:
+    """The browser link for this server on Google Cloud Workstations, or None.
+
+    Cloud Workstations sets ``WEB_HOST`` to the workstation's hostname, and
+    serves each port at ``https://<port>-<WEB_HOST>/``. There, the plain
+    ``http://127.0.0.1:<port>/`` link does not open from the user's browser,
+    so we print this one instead (Ctrl+click it in the editor's terminal).
+    """
+    env = os.environ if env is None else env
+    host = (env.get("WEB_HOST") or "").strip()
+    if not host:
+        return None
+    host = re.sub(r"^https?://", "", host).strip("/")
+    # Defensive: drop a port prefix if one is already present (e.g. "80-...").
+    host = re.sub(r"^\d+-", "", host)
+    if not host:
+        return None
+    return f"https://{port}-{host}/"
+
+
 # --------------------------------------------------------------------------- #
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
@@ -993,6 +1013,13 @@ def main(argv=None) -> int:
     display_host = "127.0.0.1" if args.bind in ("0.0.0.0", "::", "") else args.bind
     print(f"Serving CNQ app on {args.bind}:{args.port} "
           f"(http://{display_host}:{args.port}/)")
+    ws_url = workstation_url(args.port)
+    if ws_url:
+        print("")
+        print("Google Cloud Workstations detected. Open CNQ at this link "
+              "(Ctrl+click it, or Cmd+click on a Mac):")
+        print(f"  {ws_url}")
+        print("")
     if Handler.verbose:
         print("Verbose: logging each request's received path to stderr.")
     repo = paths.repo_info()
@@ -1001,7 +1028,11 @@ def main(argv=None) -> int:
     else:
         print("WARNING: deepcnq repository not found - the app cannot train until "
               "it is available.")
-        print("  Set CNQ_REPO or place the repo at ../deepcnq. "
+        print("  If the deepcnq folder is empty, the app was cloned without "
+              "--recursive. Fix it with:")
+        repo_root = Path(__file__).resolve().parent.parent
+        print(f'    cd "{repo_root}" && git submodule update --init --recursive')
+        print("  Otherwise set CNQ_REPO or place the repo at ../deepcnq. "
               "See /api/health for details.")
     packages = check_packages()
     if not packages["ok"]:

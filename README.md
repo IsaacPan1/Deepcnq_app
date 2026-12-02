@@ -1,66 +1,82 @@
 # CNQ App
 
 A browser app for **censored non-crossing quantile regression**: predict the full survival-time distribution for each subject.
-It opens in your web browser, but the app and your data stay on the machine it runs on: your own Google Cloud virtual machine (recommended) or your own computer. Your data is never uploaded anywhere else.
+It opens in your web browser, but the app and your data stay on the machine it runs on: your own Google Cloud workstation (recommended) or your own computer. Your data is never uploaded anywhere else.
 
 First-time setup takes about 10 minutes.
 
 ---
 
-## Run on Google Cloud (Vertex AI Workbench)
+## Run on Google Cloud (Cloud Workstations)
 
-1. **Open Workbench in Google Cloud.** In the Google Cloud console, click **Agent Platform** in the left sidebar, then **Notebooks → Workbench**. Select your instance (start it if it's stopped), then click **Open JupyterLab**.
-2. **First time only** — open a terminal in JupyterLab (**File → New → Terminal**) and download the app:
+1. **Launch your workstation.** In the Google Cloud console, open **Cloud Workstations** (search for "Workstations" in the top search bar). Under **My workstations**, find your Python workstation, click **Start** if it is stopped, then click **Launch**.
+
+   ![Click Launch on your workstation](cnq_app/docs/images/ws-launch.png)
+
+2. **Wait for the editor.** A new browser tab opens with a code editor. It can take a few minutes to load the first time.
+3. **Open a terminal.** Right-click the empty space in the top bar, to the right of the **Welcome** tab, and choose **New Terminal**.
+
+   ![Right-click next to the Welcome tab and choose New Terminal](cnq_app/docs/images/ws-terminal-menu.png)
+
+4. **First time only — download the app** in that terminal:
    ```
    git clone --recursive https://github.com/IsaacPan1/Deepcnq_app
    ```
-3. **Start CNQ** from the same terminal:
+   Keep `--recursive`: it also downloads the `deepcnq` folder the app trains with. If you already cloned without it (the `deepcnq` folder is empty, or CNQ warns "deepcnq repository not found"), run this once:
+   ```
+   cd ~/Deepcnq_app
+   git submodule update --init --recursive
+   ```
+5. **Start CNQ:**
    ```
    cd ~/Deepcnq_app/cnq_app
    python run.py 8000
    ```
-   The first time, it installs what it needs, which takes a few minutes. Wait until you see:
-   ```
-   Serving CNQ app on 127.0.0.1 port 8000
-   ```
-4. **Open the app.** Take your JupyterLab address and replace `/lab` with `/proxy/8000/`. For example, if JupyterLab is at
-   `https://abc123-dot-us-central1.notebooks.googleusercontent.com/lab`, open:
-   ### `https://abc123-dot-us-central1.notebooks.googleusercontent.com/proxy/8000/`
-   Keep the trailing slash.
+   The first time, it installs what it needs, which takes a few minutes.
+6. **Open the app: Ctrl+click the link CNQ prints** (Cmd+click on a Mac). Every workstation has its own address, so CNQ prints yours:
+
+   ![Ctrl+click the link CNQ prints in the terminal](cnq_app/docs/images/ws-terminal-link.png)
+
+   Use that `https://8000-…cloudworkstations.dev/` link, not the `http://127.0.0.1:8000/` one, which does not open from your browser here. If you don't see the link, take the editor's address from your browser bar and change the number at the very start (`80-…`) to `8000-…`.
 
 Keep the terminal open while you use the app. To stop it, click the terminal and press **Ctrl+C**.
 
-> **8000 can be any number.** If that number is already in use, CNQ prints a one-line message. Just start it on a different number, for example `python run.py 8001`, and use that **same number in the link** (`.../proxy/8001/`).
+> **8000 can be any number.** If that number is already in use, CNQ prints a one-line message. Start it on a different number, for example `python run.py 8001`. The link CNQ prints will use the new number.
 
 ### Load your own data
 
 There are two ways to load a CSV, both available on the **Train** and **Predict** tabs:
 
 1. **Upload from your own computer.** Drag a file onto the upload box, or click it to pick one. This sends the file from your computer through your browser, so it is fine for small files and is capped at **64 MB**.
-2. **Use a file already on the VM.** This suits real or large data. Upload the CSV into JupyterLab (the upload icon ↑ in the file browser on the left, or drag it into that panel), right-click the uploaded file and choose **Copy Path**, then paste that path into the **"or paste a file path"** field next to the upload box and press Enter or click **Load from path**. CNQ reads it straight from the VM's disk, so there is no 64 MB limit, and if the data already lives on the VM it never needs to be downloaded to your computer.
+2. **Use a file already on the workstation.** This suits real or large data. Drag the CSV into the **Explorer** panel on the left of the editor (or right-click a folder there and choose **Upload…**), then right-click the file and choose **Copy Path**, *not* Copy Relative Path. Paste it into CNQ's **"or paste a file path"** field next to the upload box and press Enter or click **Load from path**. The path looks like `/home/user/Deepcnq_app/mydata.csv`. CNQ reads it straight from the workstation's disk, so there is no 64 MB limit, and data already on the workstation never needs to be downloaded to your computer.
 
-### Your data stays on your VM
+### Your data stays on your workstation
 
-- **The app only exists on your own VM, and only while you have it running.** The link doesn't work on any other machine, and it stops working when you stop the server (Ctrl+C) or stop the instance.
-- **It is not a public link.** Opening it requires signing in to Google with an account that has access to your instance. By default that is only you. If you give colleagues access to your instance in Google Cloud they can open it too, and you would share the same files, so give each person their own instance.
-- **Your data stays on the VM.** Files you upload to JupyterLab are read from the VM's disk and copied into `cnq_app/jobs/uploads` on that same VM. Nothing is sent anywhere else.
-- **Other people can use port 8000 at the same time.** They are on their own VMs, so there is no clash and nothing is shared with you.
+- **The app only exists on your own workstation, and only while you have it running.** The link stops working when you stop the server (Ctrl+C) or stop the workstation.
+- **It is not a public link.** Opening it requires signing in to Google with an account that has access to your workstation, which by default is only you.
+- **Your data stays on the workstation.** Files you load are read from its disk and copied into `cnq_app/jobs/uploads` on that same workstation. Nothing is sent anywhere else.
+- **Other people can use port 8000 at the same time.** They are on their own workstations, so there is no clash and nothing is shared with you.
 
 ### What is saved
 
-- **Saved models are kept.** A model you save (a `.cnqmodel` file in `cnq_app/models/`) is still listed on the **Predict** tab whenever you reopen the app. It survives stopping the server, restarting the instance and `git pull`. It is only removed if you delete it in the app or delete the `Deepcnq_app` folder (or the instance).
+- **Saved models are kept.** A model you save (a `.cnqmodel` file in `cnq_app/models/`) is still listed on the **Predict** tab whenever you reopen the app. It survives stopping the server, stopping the workstation and `git pull`, as long as your home folder is kept (the usual setup). It is only removed if you delete it in the app or delete the `Deepcnq_app` folder.
 - **Download results when a run finishes.** Reports, plots and predictions from your 20 most recent runs stay on disk in `cnq_app/jobs/`, but after you restart the server the app no longer lists past runs. Download the predictions CSV, report or zip when the run completes.
+- **No GPU by default.** A standard workstation runs CNQ on its CPU (the startup log shows `cuda False`). Everything works, but training large data takes longer.
 
 ### Open it again later
 
-Open JupyterLab (start the instance first if it was stopped), open a terminal and run:
+Launch the workstation (steps 1–3), then in a terminal:
 
 ```
 cd ~/Deepcnq_app/cnq_app
 python run.py 8000
 ```
 
-Then open the same `/proxy/8000/` link. To get the latest version first, stop CNQ and run `cd ~/Deepcnq_app && git pull --recurse-submodules`. New packages install automatically.
+and Ctrl+click the link it prints. To get the latest version first, stop CNQ and run `cd ~/Deepcnq_app && git pull --recurse-submodules`. New packages install automatically.
+
+### Using Vertex AI Workbench instead
+
+The same app also runs on a Vertex AI Workbench instance. Open JupyterLab (Google Cloud console → **Agent Platform → Notebooks → Workbench** → **Open JupyterLab**), open a terminal (**File → New → Terminal**), run steps 4–5 above, then open your JupyterLab address with `/lab` replaced by `/proxy/8000/` (keep the trailing slash). To load data by path, upload it in JupyterLab's file browser and use **Copy Path** there.
 
 ---
 
@@ -197,14 +213,16 @@ For a very large file on your own computer you can also type its path into the *
 
 ## Troubleshooting
 
-**On Google Cloud (Workbench)**
+**On Google Cloud (Cloud Workstations)**
 
 | Problem | Fix |
 |---|---|
-| Blank page, or a generic "404: Not Found" / "Init failed" error | Use the address ending in `/proxy/8000/` (or your port number) with the trailing slash, not `/lab`, then hard refresh with **Ctrl+Shift+R**. |
-| "Port … is already in use" | Start CNQ on another number, for example `python run.py 8001`, and use that same number in the link (`/proxy/8001/`). |
-| "Could not load that path" | The path must point to a file already on your VM (uploaded through JupyterLab's file browser), not a path on your own laptop. |
-| The link stopped working | The server isn't running (the terminal was closed or the instance was stopped). Start the instance if needed, then run `python run.py 8000` again. |
+| "deepcnq repository not found", or the `deepcnq` folder is empty | The app was cloned without `--recursive`. Run `cd ~/Deepcnq_app && git submodule update --init --recursive`, then start CNQ again. |
+| The `http://127.0.0.1:8000/` link doesn't open | That address only works inside the workstation. Ctrl+click the `https://8000-…cloudworkstations.dev/` link CNQ prints instead. |
+| "Port … is already in use" | Start CNQ on another number, for example `python run.py 8001`, and Ctrl+click the new link it prints. |
+| "Could not load that path" | The file must be on the workstation (dragged into the editor's Explorer). Use right-click → **Copy Path**, not Copy Relative Path. |
+| The link stopped working | The server isn't running (the terminal was closed or the workstation was stopped). Launch the workstation, then run `python run.py 8000` again. |
+| On Vertex AI Workbench: blank page or "404: Not Found" | Use the address ending in `/proxy/8000/` with the trailing slash, not `/lab`, then hard refresh with **Ctrl+Shift+R**. |
 
 **On your own computer**
 

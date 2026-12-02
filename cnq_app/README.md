@@ -1,4 +1,4 @@
-> **Using Google Cloud (Vertex AI Workbench)?** Follow *Run on Google Cloud* at the top of the
+> **Using Google Cloud (Cloud Workstations)?** Follow *Run on Google Cloud* at the top of the
 > [top-level README](../README.md). The steps below are for running on your own computer.
 
 ## Start the app
@@ -80,10 +80,10 @@ dataset).
 and **Predict** tabs — paste a file path into the **"or paste a file path"**
 field next to it and press Enter. The app reads that file directly off the
 same machine it's running on. The path field is an alternative to dragging a
-file in: it is preferred for a large file, and on a cloud notebook such as
-**Google Vertex AI Workbench** when the data already lives on the VM — see
-*Run on Google Cloud (Vertex AI Workbench)* in the [top-level README](../README.md)
-for the Workbench-specific steps (upload into JupyterLab, then copy its path in).
+file in: it is preferred for a large file, and on a **Google Cloud workstation**
+when the data already lives there — see *Run on Google Cloud (Cloud Workstations)*
+in the [top-level README](../README.md) for the workstation steps (drag the file
+into the editor's Explorer, then right-click it and choose **Copy Path**).
 
 | Column | What it is | Example |
 |--------|-----------|---------|
