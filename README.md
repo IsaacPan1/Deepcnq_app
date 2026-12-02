@@ -5,6 +5,29 @@ It opens in your web browser, but the app and your data stay on the machine it r
 
 First-time setup takes about 10 minutes.
 
+**Contents**
+
+- [Quick start](#quick-start)
+- [Run on Google Cloud (Cloud Workstations)](#run-on-google-cloud-cloud-workstations)
+  - [Load your own data](#load-your-own-data)
+  - [Your data stays on your workstation](#your-data-stays-on-your-workstation)
+  - [What is saved](#what-is-saved)
+  - [Open it again later](#open-it-again-later)
+  - [Using Vertex AI Workbench instead](#using-vertex-ai-workbench-instead)
+- [Typical workflow](#typical-workflow)
+- [Preparing your data](#preparing-your-data)
+- [Run on your own computer (Windows / Mac)](#run-on-your-own-computer-windows--mac)
+- [Troubleshooting](#troubleshooting)
+- [Citation](#citation)
+
+---
+
+## Quick start
+
+Every setup follows the same three steps. Only the link you open at the end differs: on a Google Cloud workstation, Ctrl+click the link CNQ prints; on your own computer, open http://127.0.0.1:8000/. The sections below give the details.
+
+![Start CNQ in three steps: git clone --recursive, python run.py, then open the link CNQ prints](cnq_app/docs/images/cnq-start-three-steps.png)
+
 ---
 
 ## Run on Google Cloud (Cloud Workstations)
@@ -107,8 +130,6 @@ More details are in [`cnq_app/README.md`](cnq_app/README.md).
 ## Run on your own computer (Windows / Mac)
 
 Prefer your own laptop? It is the same app, and your data stays on your computer.
-
-![Start CNQ in three steps](cnq_app/docs/images/cnq-start-three-steps.png)
 
 ### 1. Install Python and Git (one time only)
 

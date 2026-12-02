@@ -272,6 +272,29 @@ def build(path: Path) -> Path:
                  "model validation procedures.")
     doc.add_page_break()
 
+    # Contents (filled in at the end, once every heading exists)
+    contents_title = doc.add_paragraph()
+    contents_run = contents_title.add_run("Contents")
+    contents_run.bold = True
+    contents_run.font.size = Pt(18)
+    contents_run.font.color.rgb = RGBColor.from_string("1F3A68")
+    contents_title.paragraph_format.space_after = Pt(8)
+    contents_anchor = doc.add_paragraph()
+
+    # Quick start overview
+    h1("Quick start")
+    para("Every setup follows the same three steps. Only the link you open at the end "
+         "differs: on a Google Cloud workstation, Ctrl+click the link CNQ prints; on "
+         "your own computer, open http://127.0.0.1:8000/. Section 1 gives the details.")
+    figure(
+        STARTUP_INFOGRAPHIC,
+        "Three step CNQ startup: get CNQ with git clone --recursive, run python run.py, "
+        "and open the app at the link CNQ prints or at http://127.0.0.1:8000/.",
+        "Figure 1. Start CNQ in three steps.",
+        6.00,
+    )
+    doc.add_page_break()
+
     # 1 Start CNQ
     h1("1 Start CNQ")
     para("CNQ runs on a Google Cloud workstation (recommended) or on your own computer. "
@@ -285,7 +308,7 @@ def build(path: Path) -> Path:
     ])
     figure(WS_LAUNCH,
            "Cloud Workstations console with the Launch button highlighted.",
-           "Figure 1. Click Launch on your workstation.", 5.2)
+           "Figure 2. Click Launch on your workstation.", 5.2)
     steps([
         "A new browser tab opens with a code editor. Wait a few minutes for it to load.",
         "Right-click the empty space in the top bar, to the right of the Welcome tab, "
@@ -293,7 +316,7 @@ def build(path: Path) -> Path:
     ], start=2)
     figure(WS_TERMINAL_MENU,
            "Editor top bar right-click menu with New Terminal highlighted.",
-           "Figure 2. Right-click next to the Welcome tab and choose New Terminal.", 5.6)
+           "Figure 3. Right-click next to the Welcome tab and choose New Terminal.", 5.6)
     steps([
         "First time only: download the app. Keep --recursive; it also downloads the "
         "deepcnq folder the app trains with.",
@@ -318,7 +341,7 @@ def build(path: Path) -> Path:
     ], start=6)
     figure(WS_TERMINAL_LINK,
            "Terminal output with the workstation link highlighted.",
-           "Figure 3. Ctrl+click the link CNQ prints.", 6.2)
+           "Figure 4. Ctrl+click the link CNQ prints.", 6.2)
     labeled_para("Any port number works. ",
                  "If 8000 is in use, CNQ prints a one-line message. Start it on another "
                  "number, for example python run.py 8001; the link CNQ prints uses the "
@@ -374,12 +397,6 @@ def build(path: Path) -> Path:
     h2("1 4 Your own computer: obtain the app")
     para("Prefer your own laptop? It is the same app, and your data stays on your "
          "computer. The startup procedure is the same on Windows, macOS, and Linux.")
-    figure(
-        STARTUP_INFOGRAPHIC,
-        "Three step CNQ startup process: obtain CNQ, run python run.py, and open the local browser address.",
-        "Figure 4. Start CNQ on your own computer in three steps.",
-        6.00,
-    )
     bullets([
         "Approved zip: extract the full deepquant package to a local folder that is not synchronized by OneDrive, iCloud, or Dropbox.",
         "GitHub: clone recursively so the deepcnq submodule is included.",
@@ -552,6 +569,45 @@ def build(path: Path) -> Path:
     code("cd ..\n"
          "git pull --recurse-submodules")
     para("For an approved zip release, use your organization's approved update process.")
+
+    # Contents: a clickable link to every heading. No page numbers, so it works
+    # as soon as the file is opened (no Word "Update field" step needed).
+    headings = [p for p in doc.paragraphs
+                if p.style.name in ("Heading 1", "Heading 2")]
+    for index, heading in enumerate(headings):
+        name = f"_cnq_section_{index}"
+        start = OxmlElement("w:bookmarkStart")
+        start.set(qn("w:id"), str(1000 + index))
+        start.set(qn("w:name"), name)
+        end = OxmlElement("w:bookmarkEnd")
+        end.set(qn("w:id"), str(1000 + index))
+        heading._p.insert(1 if heading._p.pPr is not None else 0, start)
+        heading._p.append(end)
+
+        entry = contents_anchor.insert_paragraph_before()
+        entry.paragraph_format.space_after = Pt(2)
+        level2 = heading.style.name == "Heading 2"
+        entry.paragraph_format.left_indent = Inches(0.35 if level2 else 0)
+        if not level2:
+            entry.paragraph_format.space_before = Pt(5)
+        link = OxmlElement("w:hyperlink")
+        link.set(qn("w:anchor"), name)
+        link.set(qn("w:history"), "1")
+        run = OxmlElement("w:r")
+        run_pr = OxmlElement("w:rPr")
+        color = OxmlElement("w:color")
+        color.set(qn("w:val"), "1F3A68")
+        run_pr.append(color)
+        if not level2:
+            run_pr.append(OxmlElement("w:b"))
+        run.append(run_pr)
+        text = OxmlElement("w:t")
+        text.set(qn("xml:space"), "preserve")
+        text.text = heading.text
+        run.append(text)
+        link.append(run)
+        entry._p.append(link)
+    contents_anchor._p.getparent().remove(contents_anchor._p)
 
     path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(path))
